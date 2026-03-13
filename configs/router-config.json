@@ -10,7 +10,16 @@
       "name": "openai",
       "api_base_url": "https://api.openai.com/v1/chat/completions",
       "api_key": "$OPENAI_API_KEY",
-      "models": ["gpt-5.2", "gpt-5-mini"],
+      "models": ["gpt-5.4", "gpt-5-mini"],
+      "transformer": {
+        "use": [["maxcompletiontokens", { "max_completion_tokens": 16384 }]]
+      }
+    },
+    {
+      "name": "openai-codex",
+      "api_base_url": "http://codex-proxy:8000/v1/chat/completions",
+      "api_key": "$OPENAI_CODEX_PROXY_API_KEY",
+      "models": ["gpt-5.4", "gpt-5.3-codex", "gpt-5.3-codex-spark"],
       "transformer": {
         "use": [["maxcompletiontokens", { "max_completion_tokens": 16384 }]]
       }

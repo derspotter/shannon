@@ -180,14 +180,15 @@ cmd_start() {
         echo "       Download a key from the GCP Console (IAM > Service Accounts > Keys)"
         exit 1
       fi
-    elif [ "$ROUTER" = "true" ] && { [ -n "$OPENAI_API_KEY" ] || [ -n "$OPENROUTER_API_KEY" ]; }; then
+    elif [ "$ROUTER" = "true" ] && { [ -n "$OPENAI_API_KEY" ] || [ -n "$OPENROUTER_API_KEY" ] || [ "$OPENAI_CODEX_USE_CLI_AUTH" = "1" ] || [ -f "${CODEX_HOME:-$HOME/.codex}/auth.json" ]; }; then
       # Router mode with alternative provider - set a placeholder for SDK init
       export ANTHROPIC_API_KEY="router-mode"
     else
       echo "ERROR: Set ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN in .env"
       echo "       (or use CLAUDE_CODE_USE_BEDROCK=1 for AWS Bedrock,"
       echo "        CLAUDE_CODE_USE_VERTEX=1 for Google Vertex AI,"
-      echo "        or ROUTER=true with OPENAI_API_KEY or OPENROUTER_API_KEY)"
+      echo "        or ROUTER=true with OPENAI_API_KEY, OPENROUTER_API_KEY,"
+      echo "        or OPENAI_CODEX_USE_CLI_AUTH=1 with local Codex auth)"
       exit 1
     fi
   fi
@@ -228,8 +229,8 @@ cmd_start() {
       echo "Starting claude-code-router..."
 
       # Check for provider API keys
-      if [ -z "$OPENAI_API_KEY" ] && [ -z "$OPENROUTER_API_KEY" ]; then
-        echo "WARNING: No provider API key set (OPENAI_API_KEY or OPENROUTER_API_KEY). Router may not work."
+      if [ -z "$OPENAI_API_KEY" ] && [ -z "$OPENROUTER_API_KEY" ] && [ "$OPENAI_CODEX_USE_CLI_AUTH" != "1" ] && [ ! -f "${CODEX_HOME:-$HOME/.codex}/auth.json" ]; then
+        echo "WARNING: No provider auth set (OPENAI_API_KEY, OPENROUTER_API_KEY, or local Codex auth). Router may not work."
       fi
 
       # Start router with profile

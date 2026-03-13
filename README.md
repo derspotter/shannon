@@ -458,7 +458,7 @@ Set `CLOUD_ML_REGION=global` for global endpoints, or a specific region like `us
 
 Shannon can experimentally route requests through alternative AI providers using claude-code-router. This mode is not officially supported and is intended primarily for:
 
-* **Model experimentation** — try Shannon with GPT-5.2 or Gemini 3–family models
+* **Model experimentation** — try Shannon with GPT-5.4, Codex CLI auth, or Gemini 3–family models
 
 #### Quick Setup
 
@@ -468,10 +468,14 @@ Shannon can experimentally route requests through alternative AI providers using
 # Choose one provider:
 OPENAI_API_KEY=sk-...
 # OR
+OPENAI_CODEX_USE_CLI_AUTH=1   # requires local `codex login`
+# OR
 OPENROUTER_API_KEY=sk-or-...
 
 # Set default model:
-ROUTER_DEFAULT=openai,gpt-5.2  # provider,model format
+ROUTER_DEFAULT=openai,gpt-5.4  # provider,model format
+# OR
+ROUTER_DEFAULT=openai-codex,gpt-5.4
 ```
 
 2. Run with `ROUTER=true`:
@@ -484,7 +488,8 @@ ROUTER_DEFAULT=openai,gpt-5.2  # provider,model format
 
 | Provider | Models |
 |----------|--------|
-| OpenAI | gpt-5.2, gpt-5-mini |
+| OpenAI | gpt-5.4, gpt-5-mini |
+| OpenAI Codex CLI | gpt-5.4, gpt-5.3-codex, gpt-5.3-codex-spark |
 | OpenRouter | google/gemini-3-flash-preview |
 
 #### Disclaimer

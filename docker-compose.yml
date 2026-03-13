@@ -52,9 +52,30 @@ services:
 
   # Optional: claude-code-router for multi-model support
   # Start with: ROUTER=true ./shannon start ...
+  codex-proxy:
+    build: .
+    profiles: ["router"]
+    entrypoint: ["node", "dist/codex-proxy/server.js"]
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - CODEX_HOME=/codex
+      - OPENAI_CODEX_PROXY_API_KEY=${OPENAI_CODEX_PROXY_API_KEY:-shannon-codex-proxy-key}
+    volumes:
+      - ${HOME}/.codex:/codex:rw
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:8000/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   router:
     image: node:20-slim
     profiles: ["router"]  # Only starts when explicitly requested
+    depends_on:
+      codex-proxy:
+        condition: service_healthy
     command: >
       sh -c "apt-get update && apt-get install -y gettext-base &&
              npm install -g @musistudio/claude-code-router &&
@@ -69,8 +90,9 @@ services:
       - HOST=0.0.0.0
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_CODEX_PROXY_API_KEY=${OPENAI_CODEX_PROXY_API_KEY:-shannon-codex-proxy-key}
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
-      - ROUTER_DEFAULT=${ROUTER_DEFAULT:-openai,gpt-4o}
+      - ROUTER_DEFAULT=${ROUTER_DEFAULT:-openai,gpt-5.4}
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:3456/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
       interval: 10s
